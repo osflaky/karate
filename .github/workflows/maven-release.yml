@@ -1,31 +1,11 @@
 name: maven-release
 
 on:
-  workflow_dispatch:
-    inputs:
-      version:
-        description: maven and docker release version
-        required: true
-        default: 'X.X.X.RCX'
-      docker:
-        description: push to docker
-        required: true
-        type: choice
-        options:
-        - 'enabled'
-        - 'disabled'
-      maven:
-        description: push to maven central
-        required: true
-        type: choice
-        options:
-          - 'enabled'
-          - 'disabled'
-
+- push
 jobs:
   build:
     timeout-minutes: 20
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     steps:
     - name: git checkout
       uses: actions/checkout@v4
@@ -74,9 +54,15 @@ jobs:
         mvn package -DskipTests -P fatjar -f karate-robot/pom.xml
     - name: upload binaries
       uses: actions/upload-artifact@v4
-      with: 
+      with:
         name: karate-release-${{ github.event.inputs.version }}
-        retention-days: 5 
+        retention-days: 5
         path: |
           karate-core/target/*.jar
           karate-robot/target/*.jar  
+    strategy:
+      matrix:
+        os:
+        - ubuntu-latest
+        - macos-latest
+        - windows-latest
